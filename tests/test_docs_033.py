@@ -54,9 +54,9 @@ class EffectsDirectoryPermissions(unittest.TestCase):
 
 class DocsAndLicence033(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(pos_agent_memory.__version__, "0.3.3")
-        self.assertIn('version = "0.3.3"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertTrue((ROOT / "NOTICE").read_text(encoding="utf-8").startswith("PoS Agent Memory 0.3.3\n"))
+        self.assertEqual(pos_agent_memory.__version__, "0.3.4")
+        self.assertIn('version = "0.3.4"', (ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertTrue((ROOT / "NOTICE").read_text(encoding="utf-8").startswith("PoS Agent Memory 0.3.4\n"))
 
     def test_no_absolute_never_repeats_claim(self):
         for name, word in (("README.md", "never repeats"), ("README_PL.md", "nigdy nie powtarza"),

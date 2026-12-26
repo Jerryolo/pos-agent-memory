@@ -317,7 +317,7 @@ class Docs032(unittest.TestCase):
     def test_version_032(self):
         import pos_agent_memory
 
-        self.assertEqual(pos_agent_memory.__version__, "0.3.3")
+        self.assertEqual(pos_agent_memory.__version__, "0.3.4")
 
 
 if __name__ == "__main__":

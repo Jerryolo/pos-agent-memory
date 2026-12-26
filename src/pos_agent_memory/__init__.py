@@ -16,7 +16,7 @@ from .memory import AgentMemory, AnchoredMemory, NativeMemory
 from .native import dispatch
 from .witness import WitnessClient, WitnessError
 
-__version__ = "0.3.3"
+__version__ = "0.3.4"
 
 __all__ = [
     "AgentMemory",

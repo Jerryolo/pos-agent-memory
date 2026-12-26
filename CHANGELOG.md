@@ -2,6 +2,12 @@
 
 All notable changes to PoS Agent Memory. LAB releases.
 
+## 0.3.4 - 2026-12-26 - LAB vs PoS Standard comparison
+
+* README EN/PL/ES: new section "LAB (this repo) vs PoS Standard" just before the licence section, with four rows (licence, gate, support, status) and the line "Production version: PoS Standard €49 at https://neonai.shop" (PL: "Wersja produkcyjna: PoS Standard €49 na https://neonai.shop"; ES: "Versión de producción: PoS Standard €49 en https://neonai.shop"). The PoS Standard column only repeats what the store page states (checked 26.12.2026: €49.00 EUR on the Irish/EUR store view).
+* README EN/PL/ES: one short line near the top linking to that section.
+* Version 0.3.4 in `pyproject.toml`, `__version__` and NOTICE. 4 new documentation tests in `tests/test_docs_034.py`; 186/186 on Linux, Python 3.10-3.13.
+
 ## 0.3.3 - 2026-12-26 - documentation, licence and first-impression fixes
 
 * Headlines (README EN/PL/ES and the package description) no longer say "never / nigdy / nunca repeats"; they say the stored result is returned instead of repeating a finished operation after a restart, within the limits in Status & limitations.

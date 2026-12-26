@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pos-agent-memory"
-version = "0.3.3"
+version = "0.3.4"
 description = "LAB Python library: durable operational memory for AI agents behind an authorization gate. Records where an agent stopped, waits for a signed operator grant, and returns the stored result instead of repeating a finished operation after a restart."
 readme = "README.md"
 license = "Apache-2.0"
