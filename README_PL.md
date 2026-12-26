@@ -15,7 +15,7 @@ PoS Agent Memory to mała biblioteka Pythona, która łączy trwałą pamięć o
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.1. Projekt: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.2. Projekt: [neonai.shop](https://neonai.shop).*
 
 ## Szybki start
 
@@ -56,6 +56,30 @@ stateDiagram-v2
 * **Bramka referencyjna (w zestawie).** `ReferenceGate` to mały sprawdzacz grantów Ed25519 do testów i demo. Jest wyraźnie oznaczona i **nie jest** Proof-of-Silence.
 * **Proof-of-Silence (poza repozytorium).** Silnik Proof-of-Silence to prywatna, komercyjna kryptograficzna warstwa rozliczalności dostępna na [neonai.shop](https://neonai.shop). Nie ma go w tym repozytorium. Publiczna wtyczka kliencka **PoS Connect** (Apache-2.0): [github.com/Jerryolo/pos-connect](https://github.com/Jerryolo/pos-connect), PyPI `pos-connect`.
 
+## Podłączanie agenta
+
+Od wersji 0.3.2 host tworzy wdrożenie i odpowiada na żądania JSON agenta z wiersza poleceń, bez pisania kodu hosta. Każde wywołanie `call` to nowy proces, który ponownie otwiera pamięć z dysku.
+
+```bash
+python -m pos_agent_memory init ./deploy my-chain-id
+python -m pos_agent_memory serve-witness ./deploy      # w pierwszym planie; zapisuje deploy/witness.port
+echo '{"op":"status","id":"order-0001"}' | python -m pos_agent_memory call ./deploy
+python -m pos_agent_memory grant ./deploy grant-0001 order-0001 "Synthetic local note" "Owner approved exact synthetic note" -
+```
+
+Z Pythona to samo robi `pos_agent_memory.call(deployment, raw_json)`. `open_native(deployment)` zwraca otwartą `NativeMemory` albo odpowiedź JSON BLOCKED z kodem `reason`, jeśli pamięci nie da się otworzyć lub zweryfikować (uszkodzony stan, brak pliku, niedziałający świadek). Zamiast tracebacku agent dostaje JSON, a kod wyjścia wynosi 0.
+
+Zasady:
+
+* `grant` musi być **stringiem** JSON, dokładnie takim, jaki zwróciło polecenie `grant`. Grant podany jako obiekt daje `REJECT` z `INVALID_GRANT_FORMAT`.
+* `received_at` musi być równe `issued_at` grantu i mieć strefę czasową. Wpisanie bieżącego czasu daje `REJECT` z `EVIDENCE_TIME_MISMATCH`.
+* Odpowiedzi `execute` zawierają `state` i `next_action`. `INVALID_REQUEST` i `BLOCKED` zawierają krótki kod `reason`, bez ścieżek, kluczy i zapisanych wartości.
+* Dla `IN_FLIGHT` zarówno `status`, jak i `inspect` zwracają `next_action: MANUAL_RECONCILIATION`.
+* `authorises_execution` jest zawsze `false` celowo: odpowiedź opisuje to, co już się stało, i nie jest zgodą, którą agent mógłby zachować i przedstawić później. Pole zostaje dla zgodności z istniejącymi klientami.
+* Katalog efektów i klucz operatora muszą być niedostępne dla procesu agenta. Uruchom agenta jako osobny użytkownik systemu, w kontenerze albo w piaskownicy, która może tylko przekazywać żądania JSON do hosta. Inaczej agent może zapisać plik efektu z pominięciem bramki albo odczytać klucz operatora i sam podpisać grant.
+
+Pełne przykłady żądań i odpowiedzi są w [README.md](README.md#connecting-an-agent).
+
 ## Co oznacza Result SHA256
 
 `Result SHA256 24ef42ff…cb945` to `sha256` bajtów pliku efektu, czyli tekstu notatki `Synthetic local note`. Opisuje treść syntetycznego efektu, a nie kod ani przebieg, dlatego jest taki sam we wszystkich wersjach. `Record SHA256` to hash podpisanego rekordu decyzji z danego przebiegu i zmienia się między przebiegami.
@@ -68,7 +92,8 @@ stateDiagram-v2
 | v0.2.2 | laboratoryjny przebieg Jerzego na ASUS, Windows 11, z prywatnym silnikiem PoS 1.1.2 | 72/72, wspólny lokalny rollback BLOCKED |
 | v0.2.3 | laboratoryjny przebieg Jerzego na ASUS, Windows 11, z prywatnym silnikiem PoS 1.1.2 | 113/113 w 54,248 s, EFFECTS 1 |
 | v0.2.3, oryginalne źródła | ten komputer Linux, Python 3.13.5, prywatny silnik z przypiętego archiwum, poza repozytorium | 113/113 w 8,068 s |
-| v0.3.1 (to repozytorium) | ten komputer Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 141/141 (118 z wersji 0.3.0 + 23 z okrągłego stołu; 15 z nich to ponowne uruchomienie fixture świadka) |
+| v0.3.2 (to repozytorium) | ten komputer Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 174/174 (141 z wersji 0.3.1 + 33 z poprawek po teście agenta) |
+| v0.3.1 | ten komputer Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 141/141 (118 z wersji 0.3.0 + 23 z okrągłego stołu; 15 z nich to ponowne uruchomienie fixture świadka) |
 
 ## Status i ograniczenia
 

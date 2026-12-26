@@ -18,3 +18,8 @@ Please report suspected vulnerabilities privately to the maintainer through [neo
 * The external witness runs on loopback on the same host; physical separation is not tested.
 * The reference gate is for tests and the demo only. It is not Proof-of-Silence.
 * No automatic recovery: uncertain effects stay `IN_FLIGHT` for human review.
+* Since 0.3.2, opening the memory in a new process through `call` or `open_native` returns JSON `BLOCKED` with a fixed `reason` code instead of a traceback. The reason codes never contain paths, keys or stored values.
+
+## Deployment isolation
+
+The effects directory and the operator key must be inaccessible to the agent process. Run the agent under a separate OS user, container or sandbox that can only pass JSON requests to the trusted host, and keep the effects directory, `host_keys` and the witness authority readable and writable only by the host and operator accounts. The library does not enforce operating-system permissions. If the agent can write the effects directory, it can create an effect file without passing the gate; if it can read the operator key, it can sign its own grant and receive `ACT_NOW`. The STATE key must be protected the same way, because its holder can rewrite the signed state.

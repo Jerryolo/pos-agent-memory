@@ -6,13 +6,14 @@ gate through the small Gate interface (pos_agent_memory.gate.Gate).
 
 from .errors import Blocked
 from .gate import Decision, Gate, ReferenceGate, Verdict
+from .host import call, open_native
 from .keys import KeyRegistry, Role, Signer
 from .legacy import LegacyMemory
 from .memory import AgentMemory, AnchoredMemory, NativeMemory
 from .native import dispatch
 from .witness import WitnessClient, WitnessError
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 
 __all__ = [
     "AgentMemory",
@@ -30,5 +31,7 @@ __all__ = [
     "WitnessClient",
     "WitnessError",
     "__version__",
+    "call",
     "dispatch",
+    "open_native",
 ]

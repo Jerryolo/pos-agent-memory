@@ -38,7 +38,7 @@ class DemoAndPackage(unittest.TestCase):
         self.assertEqual(decision_from_verdict("SILENCE").verdict, Verdict.SILENCE)
 
     def test_version(self):
-        self.assertEqual(pos_agent_memory.__version__, "0.3.1")
+        self.assertEqual(pos_agent_memory.__version__, "0.3.2")
 
 
 if __name__ == "__main__":

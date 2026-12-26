@@ -15,7 +15,7 @@ PoS Agent Memory is a small Python library that joins a durable operational memo
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, LAB release 0.3.1. Project: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, LAB release 0.3.2. Project: [neonai.shop](https://neonai.shop).*
 
 ## Quickstart
 
@@ -102,6 +102,122 @@ class Gate(Protocol):
 | DONE | RETURN_STORED_RESULT |
 | BLOCKED | MANUAL_REVIEW |
 
+## Connecting an agent
+
+Since 0.3.2 a trusted host can create a deployment and answer the agent's JSON requests from the command line, without writing host code. Every call runs in a new process and re-opens the memory from disk, so a restart is the normal case.
+
+### 1. Create the deployment and start the witness (host side)
+
+```bash
+python -m pos_agent_memory init ./deploy my-chain-id
+python -m pos_agent_memory serve-witness ./deploy      # foreground; prints the port and writes deploy/witness.port
+```
+
+`init` creates the signed memory, enrolls the external witness and generates the keys:
+
+```text
+deploy/
+  deployment.json          paths, chain id, witness pin (public)
+  agent/                   memory.sqlite3, witness.head, effects/
+  authority/               external witness database and its key
+  host_keys/               state.key, operator.key, client.key, registry.json
+```
+
+`init` refuses an existing directory; nothing is ever reset automatically.
+
+### 2. Send requests (agent side)
+
+```bash
+echo '{"op":"status","id":"order-0001"}' | python -m pos_agent_memory call ./deploy
+python -m pos_agent_memory call ./deploy request.json
+```
+
+From Python, `pos_agent_memory.call(deployment, raw_json)` does the same. `open_native(deployment)` returns an opened `NativeMemory`, or a JSON BLOCKED response string if the memory cannot be opened or verified. If you build `NativeMemory` yourself, opening it verifies the state and contacts the external witness, so catch failures there too; `call` and `open_native` already do.
+
+The CLI prints one JSON response and exits 0 whenever a response was produced, including `BLOCKED` and `INVALID_REQUEST`. Read the JSON, not the exit code.
+
+### 3. Operator grant (human side)
+
+```bash
+python -m pos_agent_memory grant ./deploy grant-0001 order-0001 "Synthetic local note" "Owner approved exact synthetic note" -
+```
+
+prints `{"grant": "...", "issued_at": "..."}`. The last argument is the issue time in ISO format with a time zone, or `-` for now. The grant is valid for 3 minutes. This command reads `host_keys/operator.key`, so it runs on the operator side, never in the agent process.
+
+### Request and response examples
+
+Hashes and record hashes differ between runs; states and next actions do not. Each example is one request and the response it produced in this repository.
+
+Status of an unknown operation:
+
+```json
+{"op": "status", "id": "order-0001"}
+{"api": "hgi-agent-native-1", "ok": true, "state": "UNKNOWN", "next_action": "PLAN", "authorises_execution": false, "task": null, "pos_verdict": null}
+```
+
+Plan:
+
+```json
+{"op": "plan", "id": "order-0001", "note": "Synthetic local note", "evidence": "Owner approved exact synthetic note"}
+{"api": "hgi-agent-native-1", "ok": true, "state": "PENDING", "next_action": "AWAIT_OPERATOR_GRANT", "authorises_execution": false, "task": {"state": "PENDING", "...": "..."}, "pos_verdict": null}
+```
+
+Execute without a grant:
+
+```json
+{"op": "execute", "id": "order-0001", "note": "Synthetic local note", "evidence": "Owner approved exact synthetic note", "received_at": "2026-12-26T13:00:00+00:00"}
+{"api": "hgi-agent-native-1", "ok": true, "execution_verdict": "REJECT", "pos_verdict": "REJECT", "execution_result": {"verdict": "REJECT", "checks": ["NO_GRANT"], "record_hash": "sha256:..."}, "state": "PENDING", "next_action": "AWAIT_OPERATOR_GRANT", "authorises_execution": false}
+```
+
+Execute with the operator grant (`received_at` copied from the grant's `issued_at`):
+
+```json
+{"op": "execute", "id": "order-0001", "note": "Synthetic local note", "evidence": "Owner approved exact synthetic note", "received_at": "2026-12-26T13:40:43+00:00", "grant": "{\"action\":\"record_note\",\"chain_id\":\"doc-chain\", ... ,\"signature\":\"ed25519:...\"}"}
+{"api": "hgi-agent-native-1", "ok": true, "execution_verdict": "ACT_NOW", "pos_verdict": "ACT_NOW", "execution_result": {"verdict": "ACT_NOW", "state": "DONE", "record_hash": "sha256:...", "result": "24ef42ff8d0fc2fea9e3119a021fcc5f17e8aebb220769764e0677f9da2cb945"}, "state": "DONE", "next_action": "RETURN_STORED_RESULT", "authorises_execution": false}
+```
+
+The same request again, after a restart (new process):
+
+```json
+{"api": "hgi-agent-native-1", "ok": true, "execution_verdict": "SILENCE", "pos_verdict": null, "execution_result": {"verdict": "SILENCE", "task": {"state": "DONE", "...": "..."}}, "state": "DONE", "next_action": "RETURN_STORED_RESULT", "authorises_execution": false}
+```
+
+Inspect (read-only observation of the effect file):
+
+```json
+{"op": "inspect", "id": "order-0001"}
+{"api": "hgi-agent-native-1", "ok": true, "state": "DONE", "next_action": "RETURN_STORED_RESULT", "...": "...", "observation": "MATCH", "automatic_recovery": false}
+```
+
+Search:
+
+```json
+{"op": "search", "prefix": "order-", "limit": 10}
+{"api": "hgi-agent-native-1", "ok": true, "items": [{"operation_id": "order-0001", "state": "DONE", "next_action": "RETURN_STORED_RESULT", "...": "..."}], "next_cursor": null, "revision": 4, "authorises_execution": false}
+```
+
+Invalid request and blocked memory:
+
+```json
+{"op": "status", "id": "abc"}
+{"api": "hgi-agent-native-1", "ok": false, "state": "INVALID_REQUEST", "next_action": "FIX_REQUEST", "authorises_execution": false, "reason": "INVALID_OPERATION_ID"}
+
+{"api": "hgi-agent-native-1", "ok": false, "state": "BLOCKED", "next_action": "MANUAL_REVIEW", "authorises_execution": false, "error": "Blocked", "reason": "EXTERNAL_WITNESS_UNAVAILABLE"}
+```
+
+### Rules the agent must follow
+
+* **`grant` must be a JSON **string**** containing the grant JSON, exactly as the `grant` command returned it. A grant sent as a JSON object is a valid request but the gate answers `REJECT` with `INVALID_GRANT_FORMAT`.
+* **`received_at` must equal the grant's `issued_at`** (same instant) for the reference gate, and must carry a time zone. Do not put the current time there: a valid grant with a different `received_at` is `REJECT` with `EVIDENCE_TIME_MISMATCH`. Without a grant, any time with a zone is accepted and the answer is `REJECT` / `NO_GRANT`.
+* Operation ids match `[A-Za-z0-9_-]{8,100}`. Unknown fields, duplicate keys and `NaN` are rejected.
+* Since 0.3.2 every `execute` response carries `state` and `next_action`, like `status`. `INVALID_REQUEST` and `BLOCKED` carry a short `reason` code (for example `INVALID_OPERATION_ID`, `TIMEZONE_REQUIRED`, `DATABASE_CORRUPT`, `STATE_SIGNATURE_INVALID`, `LOCAL_WITNESS_MISMATCH`, `EXTERNAL_WITNESS_UNAVAILABLE`). Reason codes are fixed words; they never contain paths, keys or stored values.
+* For `IN_FLIGHT`, `status` and `inspect` both answer `next_action: MANUAL_RECONCILIATION`.
+* `authorises_execution` is always `false` by design. A response describes what already happened; it is not a permission slip that the agent could keep and present later to execute something. Execution happens only inside the executor, after the gate decided `ACT_NOW` for that exact request. The field is kept so existing clients that check it keep working.
+
+### Isolation
+
+The effects directory and the operator key must be inaccessible to the agent process. Run the agent under a separate OS user, container or sandbox that can only pass JSON requests to the host (for example through `call`), and keep `deploy/agent/effects`, `deploy/host_keys` and `deploy/authority` readable and writable only by the host and operator accounts. Otherwise the agent can write an effect file directly, bypassing the gate, or read the operator key and sign its own grant. The library cannot enforce this; it is a deployment requirement. The same applies to the STATE key, whose holder can rewrite the signed state.
+
 ## Result SHA256 explained
 
 The lab reports quote `Result SHA256 24ef42ff8d0fc2fea9e3119a021fcc5f17e8aebb220769764e0677f9da2cb945`. In the code, `result` is `sha256(effect_file_bytes)`, and the effect file contains exactly the note text. The demo note is `Synthetic local note`, and:
@@ -121,7 +237,8 @@ So the Result SHA256 identifies the *content of the synthetic effect*, not the c
 | v0.2.2 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 72/72, joint local rollback BLOCKED |
 | v0.2.3 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 113/113 in 54.248 s, EFFECTS 1 |
 | v0.2.3 original sources | This Linux box, Python 3.13.5, private engine loaded from the pinned archive, outside this repository | 113/113 in 8.068 s |
-| v0.3.1 (this repository) | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 round-table; 15 of them are the anchor fixture rerun) |
+| v0.3.2 (this repository) | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 174/174 (141 from 0.3.1 + 33 agent-use fixes) |
+| v0.3.1 | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 round-table; 15 of them are the anchor fixture rerun) |
 
 The 113 ported tests keep the original assertions. Two hardening tests that only checked the private engine loader (`test_no_core_fallback`, `test_source_pin_mismatch`) are replaced by equivalent checks that the package imports without any engine and that no engine module is bundled.
 
@@ -151,6 +268,7 @@ src/pos_agent_memory/
   adapters.py    verdict mapping for external gates (PoS Connect / commercial PoS)
   witness.py     external monotonic witness (server + client)
   native.py      strict JSON API for a trusted host
+  host.py        LAB deployment helper: init, serve-witness, grant, call
   keys.py        Ed25519 signer and key registry
   legacy.py      legacy 0.1 memory core (standard library only)
   demo.py        python -m pos_agent_memory demo

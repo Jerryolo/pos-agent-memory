@@ -508,7 +508,10 @@ class NativeMemory(AnchoredMemory):
                         observation = "MATCH" if observed == expected else "MISMATCH"
             except OSError:
                 observation = "UNREADABLE"
-            if observation != "MATCH" or task["state"] == "IN_FLIGHT":
+            if task["state"] == "IN_FLIGHT":
+                # Same next action as status for IN_FLIGHT (since 0.3.2).
+                result["next_action"] = NEXT_ACTION["IN_FLIGHT"]
+            elif observation != "MATCH":
                 result["next_action"] = "MANUAL_REVIEW"
             return {
                 **result,

@@ -145,7 +145,7 @@ class NativeMemo(base.AnchorTests):
             self.assertEqual(r["verdict"], "WAIT")
             head = self.client.read()
             self.assertEqual(m.status(self.ident)["next_action"], "MANUAL_RECONCILIATION")
-            self.assertEqual(m.inspect(self.ident)["next_action"], "MANUAL_REVIEW")
+            self.assertEqual(m.inspect(self.ident)["next_action"], "MANUAL_RECONCILIATION")
             self.assertEqual(self.execute(m, self.grant())["verdict"], "WAIT")
             self.assertEqual(head, self.client.read())
             self.assertEqual(path.read_text(), "Synthetic existing effect")
