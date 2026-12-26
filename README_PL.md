@@ -15,7 +15,7 @@ PoS Agent Memory to mała biblioteka Pythona, która łączy trwałą pamięć o
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.0. Projekt: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.1. Projekt: [neonai.shop](https://neonai.shop).*
 
 ## Szybki start
 
@@ -68,7 +68,7 @@ stateDiagram-v2
 | v0.2.2 | laboratoryjny przebieg Jerzego na ASUS, Windows 11, z prywatnym silnikiem PoS 1.1.2 | 72/72, wspólny lokalny rollback BLOCKED |
 | v0.2.3 | laboratoryjny przebieg Jerzego na ASUS, Windows 11, z prywatnym silnikiem PoS 1.1.2 | 113/113 w 54,248 s, EFFECTS 1 |
 | v0.2.3, oryginalne źródła | ten komputer Linux, Python 3.13.5, prywatny silnik z przypiętego archiwum, poza repozytorium | 113/113 w 8,068 s |
-| v0.3.0 (to repozytorium) | ten komputer Linux, Python 3.13.5, bramka referencyjna | 118/118 (113 przeniesionych + 5 nowych) |
+| v0.3.1 (to repozytorium) | ten komputer Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 141/141 (118 z wersji 0.3.0 + 23 z okrągłego stołu; 15 z nich to ponowne uruchomienie fixture świadka) |
 
 ## Status i ograniczenia
 
@@ -78,7 +78,9 @@ Oprogramowanie LAB.
 * **PERFORMANCE TARGET 2x: FAIL.** Opcjonalna pamięć podręczna `memo=True` dała w laboratorium około 1,07x i domyślnie jest wyłączona.
 * **PHYSICAL WITNESS: NOT_TESTED.** Zewnętrzny świadek działa jako osobny proces na tym samym hoście.
 * Status przeglądu: adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet.
-* Znane ograniczenie: jeśli baza, lokalny świadek **i** baza zewnętrznego świadka zostaną cofnięte razem, cofnięcie nie zostanie wykryte.
+* Znane ograniczenie: jeśli baza, lokalny świadek **i** baza zewnętrznego świadka zostaną cofnięte razem, cofnięcie nie zostanie wykryte. Jeśli usunięto też plik syntetycznego efektu, ta sama operacja może wykonać się ponownie. Bez zewnętrznego świadka (zwykłe `AgentMemory`) wystarczy wspólne cofnięcie bazy i lokalnego świadka.
+* Znane ograniczenie: kto ma klucz podpisujący STATE, może przepisać podpisany stan i dziennik. Podpisy wykrywają zmiany dokonane bez tego klucza.
+* Znane ograniczenie: świeżość grantu zależy od lokalnego zegara. Cofnięcie zegara może sprawić, że stary grant znów wygląda na świeży.
 * Jedynym efektem jest jednorazowy syntetyczny plik notatki. Brak prawdziwych płatności, zewnętrznych narzędzi i integracji z agentem.
 * Podpisany stan zapisuje bezwzględne ścieżki, więc wdrożenia nie da się po prostu przenieść.
 * Repozytorium nie zawiera kotwicy czasowej.

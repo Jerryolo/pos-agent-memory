@@ -2,6 +2,14 @@
 
 All notable changes to PoS Agent Memory. LAB releases.
 
+## 0.3.1 - 2026-12-26 - round-table audit before publication
+
+* RT-01 fixed: a truncated, empty or corrupt SQLite database raised a raw `sqlite3.DatabaseError`/`OperationalError`. It now fails closed with `Blocked` (open, BEGIN, transaction). Regression tests added.
+* RT-02 fixed: `python -m pos_agent_memory --help` printed usage but exited 2; it now exits 0.
+* Residual risks documented in README (EN/PL/ES) and SECURITY.md: three-store rollback (and unanchored two-store rollback) can allow the operation to run again if the effect file is deleted; STATE key holder can rewrite state; grant freshness depends on the local clock.
+* Supply chain: CI actions pinned to commit SHAs; dependency ranges bounded; workflow `permissions: contents: read`.
+* Quickstart now shows creating and activating a virtual environment.
+
 ## 0.3.0 - 2026-12-26 - public repository preparation
 
 * Removed the dependency on the private Proof-of-Silence 1.1.2 engine and its pinned loader (`bootstrap.py`, `POS_SOURCE_HASHES.json`, `HGI_POS_PATH`). The engine is not included.

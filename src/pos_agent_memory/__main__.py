@@ -16,6 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     if args in (["version"], ["--version"]):
         print(__version__)
         return 0
+    if args in (["-h"], ["--help"], ["help"]):
+        print("usage: python -m pos_agent_memory demo | version")
+        return 0
     print("usage: python -m pos_agent_memory demo | version", file=sys.stderr)
     return 2
 

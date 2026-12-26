@@ -103,11 +103,17 @@ class AgentMemory:
         self.gate: Gate = gate if gate is not None else ReferenceGate(signer, registry, chain_id)
         if not self.path.is_file() or not self.witness.is_file() or not self.effects.is_dir():
             raise Blocked("Missing memory/witness/effect directory; no automatic reset")
-        self.db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, isolation_level=None, timeout=10)
-        self.db.execute("PRAGMA synchronous=FULL")
         try:
+            self.db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, isolation_level=None, timeout=10)
+        except sqlite3.Error as exc:
+            raise Blocked("Memory database unreadable; no action") from exc
+        try:
+            self.db.execute("PRAGMA synchronous=FULL")
             with self.tx():
                 pass
+        except sqlite3.Error as exc:
+            self.db.close()
+            raise Blocked("Memory database unreadable or corrupt; no action") from exc
         except BaseException:
             self.db.close()
             raise
@@ -173,7 +179,10 @@ class AgentMemory:
 
     @contextlib.contextmanager
     def tx(self):
-        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.execute("BEGIN IMMEDIATE")
+        except sqlite3.Error as exc:
+            raise Blocked("Memory database error; no action") from exc
         try:
             s, old, _rev = self._load_verified()
             if self.witness.read_text() != old:
@@ -188,6 +197,10 @@ class AgentMemory:
                 # Witness first, while SQLite write lock held. Crash between the two => mismatch, fail closed.
                 replace_file(self.witness, digest(s).encode())
             self.db.execute("COMMIT")
+        except sqlite3.Error as exc:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise Blocked("Memory database error; no action") from exc
         except BaseException:
             if self.db.in_transaction:
                 self.db.execute("ROLLBACK")
@@ -347,7 +360,10 @@ class AnchoredMemory(AgentMemory):
 
     @contextlib.contextmanager
     def tx(self):
-        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.execute("BEGIN IMMEDIATE")
+        except sqlite3.Error as exc:
+            raise Blocked("Memory database error; no action") from exc
         try:
             s, old, rev = self._load_verified()
             if self.witness.read_text() != old:
@@ -366,6 +382,10 @@ class AnchoredMemory(AgentMemory):
                 self.external.advance(rev, old, rev + 1, new)
                 replace_file(self.witness, new.encode())
             self.db.execute("COMMIT")
+        except sqlite3.Error as exc:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise Blocked("Memory database error; no action") from exc
         except BaseException as e:
             if self.db.in_transaction:
                 self.db.execute("ROLLBACK")

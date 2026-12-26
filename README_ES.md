@@ -31,9 +31,9 @@ La `ReferenceGate` incluida es solo para pruebas y la demo; **no es** Proof-of-S
 
 ## Estado y limitaciones
 
-Software LAB. **PRODUCTION: NO-GO.** **PERFORMANCE TARGET 2x: FAIL.** **PHYSICAL WITNESS: NOT_TESTED.** Estado de revisión: adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet. Si la base de datos, el testigo local y el testigo externo se revierten juntos, el rollback no se detecta. Este repositorio no incluye anclaje temporal.
+Software LAB. **PRODUCTION: NO-GO.** **PERFORMANCE TARGET 2x: FAIL.** **PHYSICAL WITNESS: NOT_TESTED.** Estado de revisión: adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet. Si la base de datos, el testigo local y el testigo externo se revierten juntos, el rollback no se detecta, y si además se borró el archivo del efecto sintético, la misma operación puede ejecutarse otra vez. Sin el testigo externo basta con revertir juntos la base de datos y el testigo local. Quien tenga la clave de firma STATE puede reescribir el estado firmado. La frescura del grant depende del reloj local. Este repositorio no incluye anclaje temporal.
 
-Pruebas: 118/118 en Linux (Python 3.13.5). Ejecución de laboratorio de Jerzy en ASUS con Windows 11 y v0.2.3: 113/113.
+Pruebas: 141/141 en Linux (Python 3.10-3.13). Ejecución de laboratorio de Jerzy en ASUS con Windows 11 y v0.2.3: 113/113.
 
 Licencia Apache-2.0, Copyright 2026 Jerzy Skiba.
 

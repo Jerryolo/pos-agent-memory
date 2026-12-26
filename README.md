@@ -15,13 +15,16 @@ PoS Agent Memory is a small Python library that joins a durable operational memo
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, LAB release 0.3.0. Project: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, LAB release 0.3.1. Project: [neonai.shop](https://neonai.shop).*
 
 ## Quickstart
 
 Requires Python 3.10+ and `cryptography`.
 
 ```bash
+# from the unpacked ZIP (or a clone), inside the pos-agent-memory folder:
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate    Windows: .venv\Scripts\activate
 python -m pip install -e ".[dev]"
 python -m pos_agent_memory demo
 python -m pytest -q
@@ -118,7 +121,7 @@ So the Result SHA256 identifies the *content of the synthetic effect*, not the c
 | v0.2.2 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 72/72, joint local rollback BLOCKED |
 | v0.2.3 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 113/113 in 54.248 s, EFFECTS 1 |
 | v0.2.3 original sources | This Linux box, Python 3.13.5, private engine loaded from the pinned archive, outside this repository | 113/113 in 8.068 s |
-| v0.3.0 (this repository) | This Linux box, Python 3.13.5, reference gate | 118/118 (113 ported + 5 new) |
+| v0.3.1 (this repository) | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 round-table; 15 of them are the anchor fixture rerun) |
 
 The 113 ported tests keep the original assertions. Two hardening tests that only checked the private engine loader (`test_no_core_fallback`, `test_source_pin_mismatch`) are replaced by equivalent checks that the package imports without any engine and that no engine module is bundled.
 
@@ -130,7 +133,9 @@ LAB software. Honest status carried over from the lab reports:
 * **PERFORMANCE TARGET 2x: FAIL.** The optional `memo=True` cache gave about 1.07x in the lab benchmark and stays off by default.
 * **PHYSICAL WITNESS: NOT_TESTED.** The external witness runs as a separate loopback process on the same host.
 * Review status: adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet.
-* Known residual limit: if the database, the local witness **and** the external witness database are all rolled back together, the rollback is not detected. Characterization tests document this instead of claiming protection.
+* Known residual limit: if the database, the local witness **and** the external witness database are all rolled back together, the rollback is not detected. If the synthetic effect file was also deleted, the same operation can then run again (round-table RED check: ACT_NOW, effect re-created). Without the external witness (plain `AgentMemory`), rolling back the database and the local witness together is enough for the same result.
+* Known residual limit: anyone who holds the STATE signing key can rewrite the signed state and journal. The signatures detect edits by someone without that key.
+* Known residual limit: grant freshness uses the local clock. A clock moved backwards can make an old grant look fresh again; a clock moved forwards can only cause REJECT or WAIT.
 * The only effect is a disposable synthetic local note file. No real payments, external tools or agent integration are included.
 * Not covered: remote/TLS witness transport, OS-level enforcement, reconciliation of external side effects, key rotation.
 * The signed state stores absolute paths of the witness and effects directory, so a deployment cannot simply be moved.

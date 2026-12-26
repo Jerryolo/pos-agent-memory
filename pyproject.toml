@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68,<82"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pos-agent-memory"
-version = "0.3.0"
+version = "0.3.1"
 description = "Durable operational memory for AI agents behind an authorization gate: remembers where it stopped and never repeats a finished operation."
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -23,10 +23,10 @@ classifiers = [
   "Operating System :: OS Independent",
   "Topic :: Software Development :: Libraries",
 ]
-dependencies = ["cryptography>=41"]
+dependencies = ["cryptography>=41,<52"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5", "build>=1"]
+dev = ["pytest>=8,<10", "ruff>=0.5,<1", "build>=1,<2"]
 
 [project.urls]
 Homepage = "https://neonai.shop"
