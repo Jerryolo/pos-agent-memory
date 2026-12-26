@@ -1,4 +1,7 @@
-"""Regression tests for round-table audit fixes (0.3.1)."""
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
+"""Regression tests for internal pre-publication review fixes (0.3.1)."""
 
 import contextlib
 import json

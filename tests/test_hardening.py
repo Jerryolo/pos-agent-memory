@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Hardening tests (original 10). Two tests targeted the private engine loader and are replaced
 by equivalent checks that no private engine is needed or bundled (see test_no_private_engine_*)."""
 

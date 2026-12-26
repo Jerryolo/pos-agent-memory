@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Exceptions shared by the package."""
 
 

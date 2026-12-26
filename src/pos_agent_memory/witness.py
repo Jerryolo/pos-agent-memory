@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """LAB monotonic witness: remembers the latest (revision, head) of one memory chain.
 
 Loopback transport only. Ed25519 signatures authenticate both directions; they do

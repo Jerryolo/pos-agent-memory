@@ -1,8 +1,12 @@
 # PoS Agent Memory
 
-**An AI agent that remembers where it stopped, asks before it acts, and never repeats a finished operation after a restart.**
+**LAB release 0.3.3. A Python library that records where an AI agent stopped, waits for a signed operator grant before it acts, and returns the stored result instead of repeating a finished operation after a restart, within the limits in [Status & limitations](#status--limitations).**
 
-PoS Agent Memory is a small Python library that joins a durable operational memory (SQLite, Ed25519-signed state, hash-chained decision journal) with an authorization gate. The agent can plan, crash, restart and be asked again, and the memory answers from what really happened:
+PoS Agent Memory is a small Python library that joins a durable operational memory (SQLite, Ed25519-signed state, hash-chained decision journal) with an authorization gate. The host application must call it before an operation runs; it is not a standalone agent and does nothing on its own. It is for developers who build AI agents that perform actions and want those actions to wait for a human operator's signed grant and not run twice after a restart. "Memory" here means the recorded state of operations (where an operation stopped and whether it already ran, i.e. idempotency), not retrieval-augmented generation (RAG), embeddings or vector memory.
+
+The library controls only operations that the application routes through it. It stops nothing by itself; actions performed outside it are not recorded or blocked.
+
+When the application does route an operation through it, the agent can plan, crash, restart and be asked again, and the memory answers from what really happened:
 
 | Step | What happens | Answer |
 |---|---|---|
@@ -15,11 +19,11 @@ PoS Agent Memory is a small Python library that joins a durable operational memo
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, LAB release 0.3.2. Project: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, LAB release 0.3.3. Project: [neonai.shop](https://neonai.shop).*
 
 ## Quickstart
 
-Requires Python 3.10+ and `cryptography`.
+Requires Python 3.10+ and `cryptography`. The package is not on PyPI; install it from the unpacked ZIP or a clone, as below.
 
 ```bash
 # from the unpacked ZIP (or a clone), inside the pos-agent-memory folder:
@@ -113,6 +117,8 @@ python -m pos_agent_memory init ./deploy my-chain-id
 python -m pos_agent_memory serve-witness ./deploy      # foreground; prints the port and writes deploy/witness.port
 ```
 
+`serve-witness` runs in the foreground and keeps running, so it needs a second terminal (or a background service). Leave it running while you send requests from the first terminal; if it is stopped, requests answer `BLOCKED` with `EXTERNAL_WITNESS_UNAVAILABLE`.
+
 `init` creates the signed memory, enrolls the external witness and generates the keys:
 
 ```text
@@ -145,6 +151,8 @@ python -m pos_agent_memory grant ./deploy grant-0001 order-0001 "Synthetic local
 prints `{"grant": "...", "issued_at": "..."}`. The last argument is the issue time in ISO format with a time zone, or `-` for now. The grant is valid for 3 minutes. This command reads `host_keys/operator.key`, so it runs on the operator side, never in the agent process.
 
 ### Request and response examples
+
+Two names in the responses come from the project's history. `pos_verdict` is the verdict returned by whichever gate is connected; in this repository and in the demo that is the included `ReferenceGate` (test/demo only, not Proof-of-Silence). Proof-of-Silence is an optional external gate that is not included here and would be connected through the `Gate` interface. `hgi-agent-native-1` is the name of the JSON API format, kept unchanged so existing clients keep working.
 
 Hashes and record hashes differ between runs; states and next actions do not. Each example is one request and the response it produced in this repository.
 
@@ -233,12 +241,13 @@ So the Result SHA256 identifies the *content of the synthetic effect*, not the c
 
 | Run | Environment | Result |
 |---|---|---|
-| v0.2.1 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 57/57 |
-| v0.2.2 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 72/72, joint local rollback BLOCKED |
-| v0.2.3 | Jerzy's ASUS lab run, Windows 11, with the private PoS 1.1.2 engine | 113/113 in 54.248 s, EFFECTS 1 |
-| v0.2.3 original sources | This Linux box, Python 3.13.5, private engine loaded from the pinned archive, outside this repository | 113/113 in 8.068 s |
-| v0.3.2 (this repository) | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 174/174 (141 from 0.3.1 + 33 agent-use fixes) |
-| v0.3.1 | This Linux box, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 round-table; 15 of them are the anchor fixture rerun) |
+| v0.2.1 | Author's Windows 11 lab run (ASUS laptop), with the private PoS 1.1.2 engine | 57/57 |
+| v0.2.2 | Author's Windows 11 lab run (ASUS laptop), with the private PoS 1.1.2 engine | 72/72, joint local rollback BLOCKED |
+| v0.2.3 | Author's Windows 11 lab run (ASUS laptop), with the private PoS 1.1.2 engine | 113/113 in 54.248 s, EFFECTS 1 |
+| v0.2.3 original sources | Linux, Python 3.13.5, private engine loaded from the pinned archive, outside this repository | 113/113 in 8.068 s |
+| v0.3.3 (this repository) | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 182/182 (174 from 0.3.2 + 8 new) |
+| v0.3.2 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 174/174 (141 from 0.3.1 + 33 agent-use fixes) |
+| v0.3.1 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 internal pre-publication review; 15 of them are the anchor fixture rerun) |
 
 The 113 ported tests keep the original assertions. Two hardening tests that only checked the private engine loader (`test_no_core_fallback`, `test_source_pin_mismatch`) are replaced by equivalent checks that the package imports without any engine and that no engine module is bundled.
 
@@ -250,9 +259,13 @@ LAB software. Honest status carried over from the lab reports:
 * **PERFORMANCE TARGET 2x: FAIL.** The optional `memo=True` cache gave about 1.07x in the lab benchmark and stays off by default.
 * **PHYSICAL WITNESS: NOT_TESTED.** The external witness runs as a separate loopback process on the same host.
 * Review status: adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet.
-* Known residual limit: if the database, the local witness **and** the external witness database are all rolled back together, the rollback is not detected. If the synthetic effect file was also deleted, the same operation can then run again (round-table RED check: ACT_NOW, effect re-created). Without the external witness (plain `AgentMemory`), rolling back the database and the local witness together is enough for the same result.
+* Known residual limit: if the database, the local witness **and** the external witness database are all rolled back together, the rollback is not detected. If the synthetic effect file was also deleted, the same operation can then run again (internal pre-publication RED check: ACT_NOW, effect re-created). Without the external witness (plain `AgentMemory`), rolling back the database and the local witness together is enough for the same result.
 * Known residual limit: anyone who holds the STATE signing key can rewrite the signed state and journal. The signatures detect edits by someone without that key.
 * Known residual limit: grant freshness uses the local clock. A clock moved backwards can make an old grant look fresh again; a clock moved forwards can only cause REJECT or WAIT.
+* The library controls only operations that the application routes through it. It stops nothing by itself; actions performed outside it are not recorded or blocked.
+* Personal data: the library has no command to delete a single operation. Notes and evidence are stored in plain text in the signed state, the operation id is also written into the hash-chained, signed decision journal, and the note text is written to the effect file, and a used operator grant is stored with its limits, which contain the same note and evidence. Removing one entry by hand would break the signatures and hash chain, and the memory would block. Do not store personal data in notes, evidence or identifiers; use synthetic or pseudonymous identifiers. If you nevertheless store personal data there, you (the operator) are the data controller and are responsible for the lawful basis, retention and deletion under GDPR.
+* Stored content is not checked: the library records what it is given and does not judge whether a stored note or evidence is true or safe. Treat stored content as untrusted input (memory poisoning, prompt injection through stored text).
+* Not intended for safety-critical use without independent review.
 * The only effect is a disposable synthetic local note file. No real payments, external tools or agent integration are included.
 * Not covered: remote/TLS witness transport, OS-level enforcement, reconciliation of external side effects, key rotation.
 * The signed state stores absolute paths of the witness and effects directory, so a deployment cannot simply be moved.
@@ -279,5 +292,7 @@ examples/        quickstart.py
 ## License
 
 Apache-2.0, Copyright 2026 Jerzy Skiba. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Provided under Apache-2.0 on an "AS IS" basis, without warranties; see LICENSE.
 
 Other languages: [Polski](README_PL.md) · [Español](README_ES.md)

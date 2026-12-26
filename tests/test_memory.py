@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Legacy memory core (original v0.1 tests, 21)."""
 
 import concurrent.futures

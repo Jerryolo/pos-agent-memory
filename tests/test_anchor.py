@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """External monotonic witness tests (original 15)."""
 
 import contextlib

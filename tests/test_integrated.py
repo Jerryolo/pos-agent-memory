@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """AgentMemory + reference gate (original integrated tests, 26; gate swapped for the reference gate)."""
 
 import hashlib

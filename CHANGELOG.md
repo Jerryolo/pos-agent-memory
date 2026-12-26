@@ -2,6 +2,19 @@
 
 All notable changes to PoS Agent Memory. LAB releases.
 
+## 0.3.3 - 2026-12-26 - documentation, licence and first-impression fixes
+
+* Headlines (README EN/PL/ES and the package description) no longer say "never / nigdy / nunca repeats"; they say the stored result is returned instead of repeating a finished operation after a restart, within the limits in Status & limitations.
+* README EN/PL/ES, first screen: LAB status in the headline; says it is a Python library the host application must call, who it is for, and that "memory" means recorded operation state and idempotency, not RAG or vector memory. Added: "The library controls only operations that the application routes through it. It stops nothing by itself; actions performed outside it are not recorded or blocked." (also in Status & limitations and SECURITY.md).
+* Personal data note (README EN/PL/ES, SECURITY.md): there is no command to delete a single operation, and entries cannot be removed by hand without breaking the signatures and hash chain, so personal data should not be stored in notes, evidence or identifiers; if it is, the operator is the data controller under GDPR.
+* Stored content note (README EN/PL/ES, SECURITY.md): stored notes and evidence are not checked for truth or safety; treat them as untrusted input (memory poisoning, prompt injection). Added "Not intended for safety-critical use without independent review" and a short "AS IS, without warranties" note under License.
+* NOTICE version corrected to 0.3.3. LICENSE replaced with the official Apache-2.0 text (only the copyright line filled in). `pyproject.toml` uses the SPDX expression `license = "Apache-2.0"` with `license-files`; build requires setuptools>=77. SPDX headers added to the Python files.
+* Internal wording replaced in the test tables and CHANGELOG: "Author's Windows 11 lab run", "Linux, Python ...", "internal pre-publication review".
+* Explained `pos_verdict` and `hgi-agent-native-1`: the demo uses the included reference gate; Proof-of-Silence is an optional external gate that is not included.
+* README EN/PL/ES: `serve-witness` needs a second terminal; the package is not on PyPI. README_PL and README_ES now include the "Not covered" and verification-cost limits; README_ES gained the LAB / neonai.shop line, the state diagram, a test results table and a licence section.
+* `init` and `AgentMemory.initialize` now create the effects directory (and `init` the `agent/` directory) with owner-only permissions 0700 on POSIX.
+* 8 new regression tests in `tests/test_docs_033.py`; 182/182 on Linux, Python 3.10-3.13.
+
 ## 0.3.2 - 2026-12-26 - agent-use test fixes
 
 * Opening the memory in a new process with a corrupt or truncated database, an edited state, a missing file, a bad deployment config or a stopped external witness now returns JSON `BLOCKED` with a fixed `reason` code instead of a traceback and exit code 1. New LAB deployment helper `pos_agent_memory.host` with `open_native(deployment)` and `call(deployment, raw_json)`, and CLI commands `init`, `serve-witness`, `grant` and `call`.
@@ -12,7 +25,7 @@ All notable changes to PoS Agent Memory. LAB releases.
 * README and SECURITY.md: the effects directory and the operator key must be inaccessible to the agent process (separate OS user, container or sandbox); `authorises_execution` is always `false` by design and kept for compatibility.
 * 33 new regression tests; 174/174 on Linux, Python 3.10-3.13.
 
-## 0.3.1 - 2026-12-26 - round-table audit before publication
+## 0.3.1 - 2026-12-26 - internal pre-publication review
 
 * RT-01 fixed: a truncated, empty or corrupt SQLite database raised a raw `sqlite3.DatabaseError`/`OperationalError`. It now fails closed with `Blocked` (open, BEGIN, transaction). Regression tests added.
 * RT-02 fixed: `python -m pos_agent_memory --help` printed usage but exited 2; it now exits 0.

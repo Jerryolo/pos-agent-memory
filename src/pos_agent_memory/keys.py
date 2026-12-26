@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Ed25519 signers and a small public-key registry used by the memory and the reference gate.
 
 These keys protect the memory state and the reference gate records. They are

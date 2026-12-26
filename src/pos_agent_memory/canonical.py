@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Canonical JSON helpers and a strict JSON parser (duplicate keys and NaN rejected)."""
 
 from __future__ import annotations

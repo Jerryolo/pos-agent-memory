@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """PoS Agent Memory: durable operational memory for AI agents behind an authorization gate.
 
 LAB software. The Proof-of-Silence engine is not included; the memory talks to a
@@ -13,7 +16,7 @@ from .memory import AgentMemory, AnchoredMemory, NativeMemory
 from .native import dispatch
 from .witness import WitnessClient, WitnessError
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 
 __all__ = [
     "AgentMemory",

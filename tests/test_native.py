@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Agent-native facade tests (original 41 = 15 strict + 15 memo inherited + 11 facade/memo)."""
 
 import contextlib

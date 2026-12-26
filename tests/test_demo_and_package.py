@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """New in 0.3.0: demo story, Result SHA meaning, adapter mapping, package metadata."""
 
 import hashlib
@@ -38,7 +41,7 @@ class DemoAndPackage(unittest.TestCase):
         self.assertEqual(decision_from_verdict("SILENCE").verdict, Verdict.SILENCE)
 
     def test_version(self):
-        self.assertEqual(pos_agent_memory.__version__, "0.3.2")
+        self.assertEqual(pos_agent_memory.__version__, "0.3.3")
 
 
 if __name__ == "__main__":

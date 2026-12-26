@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Gate interface and a clearly labelled REFERENCE gate for tests and the demo.
 
 The memory never decides authorization itself. It asks a gate that implements

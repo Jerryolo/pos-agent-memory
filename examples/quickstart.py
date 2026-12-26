@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Quickstart: the same story as the demo command, as a plain script."""
 
 from pos_agent_memory.demo import run_demo

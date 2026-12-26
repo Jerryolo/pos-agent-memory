@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Optional adapters to external authorization gates.
 
 Nothing here imports, bundles or vendors the private Proof-of-Silence engine.

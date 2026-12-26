@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """LAB deployment helper: create a deployment, open it safely, answer JSON requests.
 
 The trusted host owns the deployment directory. The agent process should only be
@@ -57,7 +60,7 @@ def init_deployment(root: str | Path, chain_id: str = "pos-agent-memory-lab") ->
         raise Blocked("Refuse reset or existing deployment path")
     root.mkdir(mode=0o700)
     local = root / "agent"
-    local.mkdir()
+    local.mkdir(mode=0o700)
     remote = root / "authority"
     remote.mkdir(mode=0o700)
     keys = root / "host_keys"

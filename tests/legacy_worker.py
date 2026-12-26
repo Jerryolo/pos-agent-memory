@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Subprocess worker for the legacy memory crash/replay tests (synthetic append effect)."""
 
 import contextlib

@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=68,<82"]
+requires = ["setuptools>=77,<82"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pos-agent-memory"
-version = "0.3.2"
-description = "Durable operational memory for AI agents behind an authorization gate: remembers where it stopped and never repeats a finished operation."
+version = "0.3.3"
+description = "LAB Python library: durable operational memory for AI agents behind an authorization gate. Records where an agent stopped, waits for a signed operator grant, and returns the stored result instead of repeating a finished operation after a restart."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Jerzy Skiba" }]
 requires-python = ">=3.10"
 keywords = ["ai-agents", "agent-memory", "authorization", "proof-of-silence", "sqlite", "ed25519"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: Apache Software License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",

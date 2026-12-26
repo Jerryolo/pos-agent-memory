@@ -18,6 +18,10 @@ Please report suspected vulnerabilities privately to the maintainer through [neo
 * The external witness runs on loopback on the same host; physical separation is not tested.
 * The reference gate is for tests and the demo only. It is not Proof-of-Silence.
 * No automatic recovery: uncertain effects stay `IN_FLIGHT` for human review.
+* The library controls only operations that the application routes through it. It stops nothing by itself; actions performed outside it are not recorded or blocked.
+* Stored content is not checked: the library records what it is given and does not judge whether a stored note or evidence is true or safe. Treat stored content as untrusted input (memory poisoning, prompt injection through stored text), and do not let an agent act on stored text without its own checks.
+* No single-entry deletion: there is no command to delete one operation. Notes and evidence are stored in plain text in the signed state and in stored grants, the operation id is written into the hash-chained, signed decision journal, and the note is written to the effect file. Do not store personal data there.
+* Not intended for safety-critical use without independent review.
 * Since 0.3.2, opening the memory in a new process through `call` or `open_native` returns JSON `BLOCKED` with a fixed `reason` code instead of a traceback. The reason codes never contain paths, keys or stored values.
 
 ## Deployment isolation

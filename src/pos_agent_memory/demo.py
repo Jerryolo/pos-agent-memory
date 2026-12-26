@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Runnable demo: PLAN -> WAIT, NO GRANT -> REJECT, signed grant -> ACT_NOW, restart -> SILENCE, EFFECTS 1.
 
 Everything is synthetic and lives in a temporary directory that is deleted at the end.

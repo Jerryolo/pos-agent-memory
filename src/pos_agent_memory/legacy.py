@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Legacy Agent Memory 0.1.0 core: SQLite task memory with a hash-chained event log.
 
 Standard library only. Kept for compatibility with the original 21 legacy tests.

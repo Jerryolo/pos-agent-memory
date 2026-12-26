@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Agent Memory behind a gate: signed SQLite state, local witness, optional external witness.
 
 Trusted local LAB executor only. The only effect is a disposable synthetic local
@@ -134,7 +137,7 @@ class AgentMemory:
         if db == witness or db.exists() or witness.exists() or effects.exists():
             raise Blocked("Refuse reset or existing deployment path")
         g: Gate = gate if gate is not None else ReferenceGate(signer, registry, chain_id)
-        effects.mkdir()
+        effects.mkdir(mode=0o700)  # owner-only since 0.3.3
         fd = os.open(db, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         os.close(fd)
         with contextlib.closing(sqlite3.connect(db)) as c:

@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Strict bounded JSON API for a trusted host (agent-native facade). No grant issuance, no reset."""
 
 from __future__ import annotations

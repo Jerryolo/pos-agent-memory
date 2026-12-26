@@ -1,3 +1,6 @@
+# Copyright 2026 Jerzy Skiba
+# SPDX-License-Identifier: Apache-2.0
+
 """Command line: python -m pos_agent_memory demo | version | init | serve-witness | call | grant."""
 
 from __future__ import annotations
