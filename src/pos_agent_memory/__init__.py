@@ -1,0 +1,34 @@
+"""PoS Agent Memory: durable operational memory for AI agents behind an authorization gate.
+
+LAB software. The Proof-of-Silence engine is not included; the memory talks to a
+gate through the small Gate interface (pos_agent_memory.gate.Gate).
+"""
+
+from .errors import Blocked
+from .gate import Decision, Gate, ReferenceGate, Verdict
+from .keys import KeyRegistry, Role, Signer
+from .legacy import LegacyMemory
+from .memory import AgentMemory, AnchoredMemory, NativeMemory
+from .native import dispatch
+from .witness import WitnessClient, WitnessError
+
+__version__ = "0.3.0"
+
+__all__ = [
+    "AgentMemory",
+    "AnchoredMemory",
+    "Blocked",
+    "Decision",
+    "Gate",
+    "KeyRegistry",
+    "LegacyMemory",
+    "NativeMemory",
+    "ReferenceGate",
+    "Role",
+    "Signer",
+    "Verdict",
+    "WitnessClient",
+    "WitnessError",
+    "__version__",
+    "dispatch",
+]

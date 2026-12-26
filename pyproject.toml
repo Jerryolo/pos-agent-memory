@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pos-agent-memory"
+version = "0.3.0"
+description = "Durable operational memory for AI agents behind an authorization gate: remembers where it stopped and never repeats a finished operation."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Jerzy Skiba" }]
+requires-python = ">=3.10"
+keywords = ["ai-agents", "agent-memory", "authorization", "proof-of-silence", "sqlite", "ed25519"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = ["cryptography>=41"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "build>=1"]
+
+[project.urls]
+Homepage = "https://neonai.shop"
+"PoS Connect" = "https://github.com/Jerryolo/pos-connect"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pos_agent_memory = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
