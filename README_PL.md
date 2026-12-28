@@ -1,6 +1,6 @@
 # PoS Agent Memory
 
-**Wydanie LAB 0.3.4. Biblioteka Pythona, która zapisuje, gdzie agent AI skończył, czeka na podpisany grant operatora przed działaniem i po restarcie zwraca zapisany wynik zamiast powtarzać zakończoną operację — w granicach opisanych w sekcji [Status i ograniczenia](#status-i-ograniczenia).**
+**Wydanie LAB 0.3.5. Biblioteka Pythona, która zapisuje, gdzie agent AI skończył, czeka na podpisany grant operatora przed działaniem i po restarcie zwraca zapisany wynik zamiast powtarzać zakończoną operację — w granicach opisanych w sekcji [Status i ograniczenia](#status-i-ograniczenia).**
 
 PoS Agent Memory to mała biblioteka Pythona, która łączy trwałą pamięć operacyjną (SQLite, stan podpisany Ed25519, dziennik decyzji powiązany hashami) z bramką autoryzacji. Aplikacja hosta musi ją wywołać przed wykonaniem operacji; to nie jest samodzielny agent i sama z siebie nic nie robi. Jest dla programistów budujących agentów AI, którzy wykonują działania i chcą, aby te działania czekały na podpisany grant człowieka-operatora i nie wykonały się dwa razy po restarcie. „Pamięć” oznacza tu zapisany stan operacji (gdzie operacja się zatrzymała i czy już się wykonała, czyli idempotencję), a nie wyszukiwanie RAG, embeddingi ani pamięć wektorową.
 
@@ -17,7 +17,7 @@ Biblioteka kontroluje tylko operacje, które aplikacja przez nią przepuszcza. S
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.4. Projekt: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, wydanie LAB 0.3.5. Projekt: [neonai.shop](https://neonai.shop).*
 
 Porównanie tego repozytorium LAB z PoS Standard: [LAB (to repozytorium) vs PoS Standard](#lab-to-repozytorium-vs-pos-standard).
 
@@ -100,7 +100,8 @@ Pełne przykłady żądań i odpowiedzi są w [README.md](README.md#connecting-a
 | v0.2.2 | laboratoryjny przebieg autora na Windows 11 (laptop ASUS), z prywatnym silnikiem PoS 1.1.2 | 72/72, wspólny lokalny rollback BLOCKED |
 | v0.2.3 | laboratoryjny przebieg autora na Windows 11 (laptop ASUS), z prywatnym silnikiem PoS 1.1.2 | 113/113 w 54,248 s, EFFECTS 1 |
 | v0.2.3, oryginalne źródła | Linux, Python 3.13.5, prywatny silnik z przypiętego archiwum, poza repozytorium | 113/113 w 8,068 s |
-| v0.3.4 (to repozytorium) | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 186/186 (182 z wersji 0.3.3 + 4 testy dokumentacji) |
+| v0.3.5 (to repozytorium) | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 196/196 (186 z wersji 0.3.4 + 10 testów dowiązań symbolicznych) |
+| v0.3.4 | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 186/186 (182 z wersji 0.3.3 + 4 testy dokumentacji) |
 | v0.3.3 | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 182/182 (174 z wersji 0.3.2 + 8 nowych) |
 | v0.3.2 | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 174/174 (141 z wersji 0.3.1 + 33 z poprawek po teście agenta) |
 | v0.3.1 | Linux, Python 3.10, 3.11, 3.12 i 3.13, bramka referencyjna | 141/141 (118 z wersji 0.3.0 + 23 z wewnętrznego przeglądu przed publikacją; 15 z nich to ponowne uruchomienie fixture świadka) |

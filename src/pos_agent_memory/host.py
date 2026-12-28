@@ -27,6 +27,7 @@ from typing import Any
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from ._safefile import create_exclusive
 from .canonical import loads_strict
 from .errors import Blocked
 from .gate import ReferenceGate
@@ -40,7 +41,7 @@ CONFIG = "deployment.json"
 
 
 def _write_private(path: Path, data: bytes) -> None:
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = create_exclusive(path)
     with os.fdopen(fd, "wb") as f:
         f.write(data)
         f.flush()
@@ -53,10 +54,11 @@ def _raw(key: Ed25519PrivateKey) -> bytes:
 
 def init_deployment(root: str | Path, chain_id: str = "pos-agent-memory-lab") -> Path:
     """Create a fresh LAB deployment (memory, external witness enrollment, keys). Refuses existing paths."""
+    root_exists = os.path.lexists(root)
     root = Path(root).resolve()
     if not isinstance(chain_id, str) or not chain_id or len(chain_id) > 200:
         raise Blocked("Invalid chain id")
-    if root.exists():
+    if root_exists or os.path.lexists(root):
         raise Blocked("Refuse reset or existing deployment path")
     root.mkdir(mode=0o700)
     local = root / "agent"

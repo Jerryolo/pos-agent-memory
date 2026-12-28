@@ -2,6 +2,12 @@
 
 All notable changes to PoS Agent Memory. LAB releases.
 
+## 0.3.5 - 2026-12-28 - symlink and reparse point fix
+
+* Fix: effect files are never written through a symlink or reparse point (Windows CI found a dangling-symlink follow).
+* The same check applies to the other exclusive file creations during initialization and witness enrollment.
+* Version 0.3.5 in `pyproject.toml`, `__version__` and NOTICE. 10 new regression tests in `tests/test_symlink_035.py`; 196/196 on Linux, Python 3.10-3.13.
+
 ## 0.3.4 - 2026-12-26 - LAB vs PoS Standard comparison
 
 * README EN/PL/ES: new section "LAB (this repo) vs PoS Standard" just before the licence section, with four rows (licence, gate, support, status) and the line "Production version: PoS Standard €49 at https://neonai.shop" (PL: "Wersja produkcyjna: PoS Standard €49 na https://neonai.shop"; ES: "Versión de producción: PoS Standard €49 en https://neonai.shop"). The PoS Standard column only repeats what the store page states (checked 26.12.2026: €49.00 EUR on the Irish/EUR store view).

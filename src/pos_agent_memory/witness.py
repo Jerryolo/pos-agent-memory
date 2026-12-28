@@ -29,6 +29,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
+from ._safefile import create_exclusive
+
 PROTOCOL = "HGI-WITNESS-1"
 
 
@@ -102,16 +104,16 @@ def provision(db: str | Path, keyfile: str | Path, chain: str, client_public: st
     if not valid_head(head) or not isinstance(chain, str) or not chain or len(chain) > 200:
         raise WitnessError("Bad enrollment")
     Ed25519PublicKey.from_public_bytes(bytes.fromhex(client_public))
-    if db.exists() or keyfile.exists():
+    if os.path.lexists(db) or os.path.lexists(keyfile):
         raise WitnessError("Enrollment exists: no reset")
     k = Ed25519PrivateKey.generate()
     # Exclusive creation; partial provisioning blocks, never overwrites.
-    fd = os.open(keyfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = create_exclusive(keyfile)
     with os.fdopen(fd, "wb") as f:
         f.write(private_bytes(k))
         f.flush()
         os.fsync(f.fileno())
-    fd = os.open(db, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = create_exclusive(db)
     os.close(fd)
     with contextlib.closing(open_db(db)) as c:
         c.execute("BEGIN IMMEDIATE")

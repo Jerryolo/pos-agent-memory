@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ._safefile import check_effects_dir, create_exclusive, verify_created
 from .canonical import canonical, digest, loads_strict, sha256_text
 from .errors import Blocked
 from .gate import ACTION, AGENT, Gate, GateRequest, ReferenceGate, Verdict, effect_name
@@ -133,12 +134,15 @@ class AgentMemory:
         gate: Gate | None = None,
     ) -> AgentMemory:
         """Create a fresh deployment. Refuses to touch any existing path."""
+        # Check the caller's paths before resolving: resolve() would follow a dangling symlink.
+        if any(os.path.lexists(x) for x in (db, witness, effects)):
+            raise Blocked("Refuse reset or existing deployment path")
         db, witness, effects = (Path(x).resolve() for x in (db, witness, effects))
-        if db == witness or db.exists() or witness.exists() or effects.exists():
+        if db == witness or os.path.lexists(db) or os.path.lexists(witness) or os.path.lexists(effects):
             raise Blocked("Refuse reset or existing deployment path")
         g: Gate = gate if gate is not None else ReferenceGate(signer, registry, chain_id)
         effects.mkdir(mode=0o700)  # owner-only since 0.3.3
-        fd = os.open(db, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        fd = create_exclusive(db)
         os.close(fd)
         with contextlib.closing(sqlite3.connect(db)) as c:
             c.execute("PRAGMA synchronous=FULL")
@@ -313,11 +317,12 @@ class AgentMemory:
             return {"verdict": "WAIT", "reason": "Expired or changed after reservation"}
         path = self.effects / effect_name(ident)
         try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            fd = create_exclusive(path, effects=self.effects)
             with os.fdopen(fd, "wb") as f:
                 f.write(note.encode())
                 f.flush()
                 os.fsync(f.fileno())
+                verify_created(path, f.fileno(), check_effects_dir(self.effects, path))
             syncdir(path.parent)
         except OSError:
             return {"verdict": "WAIT", "reason": "Effect uncertain; no retry"}

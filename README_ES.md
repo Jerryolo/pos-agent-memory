@@ -1,6 +1,6 @@
 # PoS Agent Memory
 
-**Versión LAB 0.3.4. Una biblioteca de Python que registra dónde se detuvo un agente de IA, espera un grant firmado del operador antes de actuar y, tras un reinicio, devuelve el resultado guardado en lugar de repetir una operación terminada, dentro de los límites de [Estado y limitaciones](#estado-y-limitaciones).**
+**Versión LAB 0.3.5. Una biblioteca de Python que registra dónde se detuvo un agente de IA, espera un grant firmado del operador antes de actuar y, tras un reinicio, devuelve el resultado guardado en lugar de repetir una operación terminada, dentro de los límites de [Estado y limitaciones](#estado-y-limitaciones).**
 
 PoS Agent Memory es una pequeña biblioteca de Python que une una memoria operativa duradera (SQLite, estado firmado con Ed25519, diario de decisiones encadenado por hashes) con una puerta de autorización. La aplicación anfitriona debe llamarla antes de ejecutar una operación; no es un agente independiente y por sí sola no hace nada. Está pensada para desarrolladores que crean agentes de IA que realizan acciones y quieren que esas acciones esperen el grant firmado de un operador humano y no se ejecuten dos veces tras un reinicio. «Memoria» significa aquí el estado registrado de las operaciones (dónde se detuvo una operación y si ya se ejecutó, es decir, idempotencia), no la generación aumentada por recuperación (RAG), los embeddings ni la memoria vectorial.
 
@@ -17,7 +17,7 @@ La biblioteca solo controla las operaciones que la aplicación canaliza a travé
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, versión LAB 0.3.4. Proyecto: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, versión LAB 0.3.5. Proyecto: [neonai.shop](https://neonai.shop).*
 
 Comparación de este repositorio LAB con PoS Standard: [LAB (este repositorio) vs PoS Standard](#lab-este-repositorio-vs-pos-standard).
 
@@ -100,7 +100,8 @@ Software LAB. **PRODUCTION: NO-GO.** **PERFORMANCE TARGET 2x: FAIL.** **PHYSICAL
 | Ejecución | Entorno | Resultado |
 |---|---|---|
 | v0.2.3 | Ejecución de laboratorio del autor en Windows 11 (portátil ASUS), con el motor privado PoS 1.1.2 | 113/113 |
-| v0.3.4 (este repositorio) | Linux, Python 3.10-3.13, puerta de referencia | 186/186 |
+| v0.3.5 (este repositorio) | Linux, Python 3.10-3.13, puerta de referencia | 196/196 |
+| v0.3.4 | Linux, Python 3.10-3.13, puerta de referencia | 186/186 |
 | v0.3.3 | Linux, Python 3.10-3.13, puerta de referencia | 182/182 |
 | v0.3.2 | Linux, Python 3.10-3.13, puerta de referencia | 174/174 |
 

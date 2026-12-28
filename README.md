@@ -1,6 +1,6 @@
 # PoS Agent Memory
 
-**LAB release 0.3.4. A Python library that records where an AI agent stopped, waits for a signed operator grant before it acts, and returns the stored result instead of repeating a finished operation after a restart, within the limits in [Status & limitations](#status--limitations).**
+**LAB release 0.3.5. A Python library that records where an AI agent stopped, waits for a signed operator grant before it acts, and returns the stored result instead of repeating a finished operation after a restart, within the limits in [Status & limitations](#status--limitations).**
 
 PoS Agent Memory is a small Python library that joins a durable operational memory (SQLite, Ed25519-signed state, hash-chained decision journal) with an authorization gate. The host application must call it before an operation runs; it is not a standalone agent and does nothing on its own. It is for developers who build AI agents that perform actions and want those actions to wait for a human operator's signed grant and not run twice after a restart. "Memory" here means the recorded state of operations (where an operation stopped and whether it already ran, i.e. idempotency), not retrieval-augmented generation (RAG), embeddings or vector memory.
 
@@ -19,7 +19,7 @@ When the application does route an operation through it, the agent can plan, cra
 
 > AI proposes. Humans approve. No Proof, No Action.
 
-*Proof-of-Silence™ Agent Memory, LAB release 0.3.4. Project: [neonai.shop](https://neonai.shop).*
+*Proof-of-Silence™ Agent Memory, LAB release 0.3.5. Project: [neonai.shop](https://neonai.shop).*
 
 Comparison of this LAB repository with PoS Standard: [LAB (this repo) vs PoS Standard](#lab-this-repo-vs-pos-standard).
 
@@ -247,7 +247,8 @@ So the Result SHA256 identifies the *content of the synthetic effect*, not the c
 | v0.2.2 | Author's Windows 11 lab run (ASUS laptop), with the private PoS 1.1.2 engine | 72/72, joint local rollback BLOCKED |
 | v0.2.3 | Author's Windows 11 lab run (ASUS laptop), with the private PoS 1.1.2 engine | 113/113 in 54.248 s, EFFECTS 1 |
 | v0.2.3 original sources | Linux, Python 3.13.5, private engine loaded from the pinned archive, outside this repository | 113/113 in 8.068 s |
-| v0.3.4 (this repository) | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 186/186 (182 from 0.3.3 + 4 documentation tests) |
+| v0.3.5 (this repository) | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 196/196 (186 from 0.3.4 + 10 symlink tests) |
+| v0.3.4 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 186/186 (182 from 0.3.3 + 4 documentation tests) |
 | v0.3.3 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 182/182 (174 from 0.3.2 + 8 new) |
 | v0.3.2 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 174/174 (141 from 0.3.1 + 33 agent-use fixes) |
 | v0.3.1 | Linux, Python 3.10, 3.11, 3.12 and 3.13, reference gate | 141/141 (118 from 0.3.0 + 23 internal pre-publication review; 15 of them are the anchor fixture rerun) |

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import errno
 import hmac
 import json
 import os
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ._safefile import create_exclusive
 from .canonical import ZERO, canonical, digest
 from .errors import Blocked
 
@@ -46,9 +48,11 @@ class LegacyMemory:
 
     @classmethod
     def initialize(cls, path: str | Path) -> LegacyMemory:
-        path = Path(path).resolve()
         # Exclusive creation prevents accidental replacement of existing memory.
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        if os.path.lexists(path):
+            raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), os.fspath(path))
+        path = Path(path).resolve()
+        fd = create_exclusive(path)
         os.close(fd)
         with contextlib.closing(sqlite3.connect(path)) as db:
             db.executescript("""PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL;
